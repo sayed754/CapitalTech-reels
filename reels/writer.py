@@ -19,7 +19,7 @@ Do NOT repeat any of these recent topics:
 
 Rules:
 - Exactly {n} scenes. Scene 1 is the hook: a surprising question or claim that makes people stop scrolling (max 14 words of voiceover).
-- Every other scene teaches one clear idea in 12-26 words of voiceover. Total voiceover 90-130 words (about 40 seconds).
+- Every other scene teaches one clear idea in 10-20 words of voiceover. Total voiceover 70-95 words, so the Reel stays around 40 seconds.
 - Tell it like a story: hook, curiosity, explanation, a satisfying final "wow" fact. Short, punchy sentences.
 - ACCURACY IS CRITICAL: use only well-established, verifiable facts. Never invent numbers, dates, quotes or names. If unsure, leave it out.
 - "voice": the voiceover text WITH TASHKEEL (حركات) so it is pronounced correctly, but put sukun on the last letter before a comma or full stop (وقف) so the narration sounds natural. Write numbers as Arabic words in the voice text. Write English terms in Arabic letters in the voice (e.g. شات جي بي تي).

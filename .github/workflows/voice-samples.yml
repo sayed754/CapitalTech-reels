@@ -2,9 +2,6 @@ name: Voice samples
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/voice-samples.yml"
 
 permissions:
   contents: write
