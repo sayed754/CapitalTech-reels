@@ -5,6 +5,7 @@ import json
 import os
 import random
 import re
+import time
 
 import requests
 
@@ -43,28 +44,59 @@ def _extract_json(text: str) -> dict:
     return json.loads(text[start : end + 1])
 
 
+RETRY = {429, 500, 502, 503, 504}
+
+
 def _gemini(prompt: str, model: str) -> str:
+    """Ask Gemini. When a model is busy (common on the free tier), wait and retry, then try backup models."""
     key = os.environ["GEMINI_API_KEY"]
     base = "https://generativelanguage.googleapis.com/v1beta"
+    headers = {"x-goog-api-key": key}
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9},
     }
-
-    def call(m):
-        return requests.post(f"{base}/models/{m}:generateContent", headers={"x-goog-api-key": key}, json=body, timeout=180)
-
-    r = call(model)
-    if r.status_code == 404:  # model name retired: pick the newest Flash model this key can use
-        models = requests.get(f"{base}/models", headers={"x-goog-api-key": key}, timeout=60).json().get("models", [])
-        flash = [m["name"].split("/")[-1] for m in models
-                 if "flash" in m["name"] and "generateContent" in m.get("supportedGenerationMethods", [])
-                 and not any(x in m["name"] for x in ("image", "tts", "audio", "live", "lite"))]
-        if flash:
-            r = call(sorted(flash)[-1])
-    r.raise_for_status()
-    parts = r.json()["candidates"][0]["content"]["parts"]
-    return "".join(p.get("text", "") for p in parts)
+    models = [model, "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-pro-latest"]
+    discovered = False
+    last = None
+    i = 0
+    while i < len(models):
+        m = models[i]
+        i += 1
+        if m in models[: i - 1]:
+            continue
+        for attempt in range(4):
+            try:
+                r = requests.post(f"{base}/models/{m}:generateContent", headers=headers, json=body, timeout=180)
+            except requests.RequestException as e:
+                last = e
+                time.sleep(10 * (attempt + 1))
+                continue
+            if r.ok:
+                try:
+                    parts = r.json()["candidates"][0]["content"]["parts"]
+                    return "".join(p.get("text", "") for p in parts)
+                except (KeyError, IndexError, ValueError) as e:
+                    last = e
+                    break
+            last = requests.HTTPError(f"{r.status_code} from {m}: {r.text[:200]}")
+            if r.status_code in RETRY:
+                wait = 15 * (attempt + 1)
+                print(f"  Gemini {m} busy ({r.status_code}), retrying in {wait}s")
+                time.sleep(wait)
+                continue
+            break  # 404 (model retired) or another error: try the next model
+        if i == len(models) and not discovered:
+            discovered = True
+            try:
+                listing = requests.get(f"{base}/models", headers=headers, timeout=60).json().get("models", [])
+                models += [x["name"].split("/")[-1] for x in listing
+                           if "generateContent" in x.get("supportedGenerationMethods", [])
+                           and ("flash" in x["name"] or "pro" in x["name"])
+                           and not any(k in x["name"] for k in ("image", "tts", "audio", "live", "embedding", "vision"))][::-1]
+            except (requests.RequestException, ValueError):
+                pass
+    raise requests.HTTPError(f"Gemini did not answer: {last}")
 
 
 def _anthropic(prompt: str, model: str) -> str:
@@ -121,6 +153,6 @@ def write_script(cfg: dict, history: list[dict], topic: str | None = None) -> di
         try:
             raw = _anthropic(prompt, llm["anthropic_model"]) if provider == "anthropic" else _gemini(prompt, llm["gemini_model"])
             return validate(_extract_json(raw))
-        except (ValueError, KeyError, json.JSONDecodeError, requests.HTTPError) as e:
+        except (ValueError, KeyError, json.JSONDecodeError) as e:  # bad JSON: ask again
             last = e
     raise RuntimeError(f"Could not get a valid script: {last}")
