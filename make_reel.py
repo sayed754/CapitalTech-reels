@@ -92,7 +92,10 @@ def voice_samples(cfg: dict, out_dir: Path, deliver: bool):
             junk.unlink(missing_ok=True)
         print(f"  {k}. {label}  ->  voice: {vid}")
         if deliver:
-            telegram_audio(m4a, f"{k}. {label}\nTo use it, set edge_voice: {vid} in config.yaml" if provider == "edge" else label)
+            try:
+                telegram_audio(m4a, f"{k}. {label}\nTo use it, set edge_voice: {vid} in config.yaml" if provider == "edge" else label)
+            except Exception as e:
+                print(f"  ::warning::{e}")
 
 
 def make_one(cfg: dict, script: dict, out_dir: Path, stamp: str, seed: int, voice_provider: str | None = None):
@@ -189,7 +192,11 @@ def main():
             HISTORY.parent.mkdir(parents=True, exist_ok=True)
             HISTORY.write_text(json.dumps(history, ensure_ascii=False, indent=1), encoding="utf-8")
         if args.deliver:
-            telegram(final, cover, script.get("title", ""), post, int(total))
+            try:
+                telegram(final, cover, script.get("title", ""), post, int(total))
+                print("  sent to Telegram")
+            except Exception as e:  # a delivery problem must not lose the video: it is still saved on GitHub
+                print(f"  ::warning::{e}")
         summary.append(f"### {script.get('title', '')}\n\n`{final.name}` ({total:.0f}s)\n\n{post}\n")
 
     if os.environ.get("GITHUB_STEP_SUMMARY"):
