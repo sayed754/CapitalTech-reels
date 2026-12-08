@@ -2,6 +2,9 @@ name: Voice samples
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/voice-samples.yml"
 
 permissions:
   contents: write
@@ -9,7 +12,7 @@ permissions:
 jobs:
   samples:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
 
@@ -21,7 +24,7 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get install -y -qq ffmpeg libraqm0 libfribidi0 libharfbuzz0b > /dev/null
           pip install -q -r requirements.txt
 
       - name: Read the same lines with every Arabic voice
@@ -31,9 +34,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python make_reel.py --voice-samples --out out --deliver
 
+      - name: Render the sample Reel with the voice in config.yaml
+        run: python make_reel.py --script examples/sample_script.json --out out
+
       - name: Save the samples as a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "voices-$(date -u +%Y%m%d-%H%M%S)" out/voice-samples/*.m4a \
+          gh release create "voices-$(date -u +%Y%m%d-%H%M%S)" out/voice-samples/*.m4a out/*.mp4 \
             --title "Voice samples" --notes "Pick a voice, then set edge_voice in config.yaml to its name."
