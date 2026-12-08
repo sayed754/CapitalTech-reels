@@ -1,0 +1,39 @@
+name: Voice samples
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q -r requirements.txt
+
+      - name: Read the same lines with every Arabic voice
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python make_reel.py --voice-samples --out out --deliver
+
+      - name: Save the samples as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "voices-$(date -u +%Y%m%d-%H%M%S)" out/voice-samples/*.m4a \
+            --title "Voice samples" --notes "Pick a voice, then set edge_voice in config.yaml to its name."

@@ -1,0 +1,6 @@
+# Your own Reel ideas: one per line. The engine uses these first, top to bottom, then picks its own.
+# Lines starting with # are ignored.
+كيف يتعلم الذكاء الاصطناعي من البيانات؟
+ما هو الفرق بين الذكاء الاصطناعي والتعلم الآلي؟
+كيف يعرف GPS مكانك بالضبط؟
+لماذا تسخن الهواتف عند الشحن السريع؟

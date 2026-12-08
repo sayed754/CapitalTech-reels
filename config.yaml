@@ -1,0 +1,48 @@
+# Capital Tech Reels engine: settings you can change from your phone on GitHub.
+
+brand:
+  handle: "capitaltech.ar"          # shown on every Reel
+  name_ar: "كابيتال تك"
+  colors:
+    bg_top: "#050816"
+    bg_bottom: "#0E1238"
+    accent1: "#22D3EE"              # cyan
+    accent2: "#8B5CF6"              # violet
+    highlight: "#FDE047"            # current spoken word
+    text: "#FFFFFF"
+
+content:
+  niche: "التقنية والذكاء الاصطناعي"
+  audience: "شباب عرب مهتمون بالتقنية، من الخليج ومصر والشام والمغرب"
+  scenes: 5                         # information scenes per Reel (plus the follow scene)
+  # The engine rotates through these themes so the account stays varied.
+  pillars:
+    - "شرح مفهوم في الذكاء الاصطناعي ببساطة (مثل: الشبكات العصبية، النماذج اللغوية، التعلم الآلي)"
+    - "قصة حقيقية من تاريخ التقنية والحاسوب"
+    - "كيف يعمل شيء نستخدمه كل يوم (الإنترنت، GPS، الشاحن السريع، شاشة اللمس، الواي فاي)"
+    - "نصيحة عملية لاستخدام أدوات الذكاء الاصطناعي في الدراسة أو العمل"
+    - "معلومة عن الأمن الرقمي وحماية الحسابات"
+    - "تقنية مستقبلية حقيقية قيد التطوير اليوم"
+    - "مقارنة أو خرافة شائعة عن التقنية وتصحيحها"
+    - "رقم أو حقيقة مدهشة عن عالم التقنية"
+
+llm:
+  provider: auto                    # auto | gemini | anthropic  (auto uses whichever key you added)
+  gemini_model: gemini-flash-latest
+  anthropic_model: claude-sonnet-5-5
+
+voice:
+  provider: edge                    # edge (free) | elevenlabs (paid, most natural) | piper (offline backup)
+  edge_voice: ar-SA-HamedNeural     # male. Female: ar-SA-ZariyahNeural. UAE: ar-AE-HamdanNeural / ar-AE-FatimaNeural
+  edge_rate: "+6%"
+  elevenlabs_voice_id: ""           # paste a voice ID from elevenlabs.io if you use it
+  elevenlabs_model: eleven_multilingual_v2
+
+cta:
+  voice: "تَابِعْ كَابِيتَال تِك، لِتَعْرِفَ كُلَّ يَوْمٍ مَعْلُومَةً جَدِيدَةً عَنِ التِّقْنِيَةِ وَالذَّكَاءِ الاصْطِنَاعِيّ."
+  button: "تابعنا"
+  subline: "احفظ المنشور وشاركه مع صديق"
+
+music:
+  enabled: true
+  level_db: -17                     # background music level under the voice
