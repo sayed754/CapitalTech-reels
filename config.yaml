@@ -33,7 +33,7 @@ llm:
 
 voice:
   provider: edge                    # edge (free) | elevenlabs (paid, most natural) | piper (offline backup)
-  edge_voice: ar-SA-HamedNeural     # male. Female: ar-SA-ZariyahNeural. UAE: ar-AE-HamdanNeural / ar-AE-FatimaNeural
+  edge_voice: ar-AE-HamdanNeural     # male. Female: ar-SA-ZariyahNeural. UAE: ar-AE-HamdanNeural / ar-AE-FatimaNeural
   edge_rate: "+10%"
   elevenlabs_voice_id: ""           # paste a voice ID from elevenlabs.io if you use it
   elevenlabs_model: eleven_multilingual_v2
