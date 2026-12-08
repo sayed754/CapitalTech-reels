@@ -2,7 +2,8 @@ name: Make Reels
 
 on:
   schedule:
-    - cron: "17 11 * * *"        # every day at 15:17 Dubai time (11:17 UTC)
+    - cron: "17 6 * * *"         # every day at 10:17 Dubai time (06:17 UTC)
+    - cron: "17 13 * * *"        # every day at 17:17 Dubai time (13:17 UTC)
   workflow_dispatch:
     inputs:
       topic:
@@ -56,6 +57,7 @@ jobs:
           git config user.email "reels-bot@users.noreply.github.com"
           git add data/history.json topics.txt
           git commit -m "Reels made $(date -u +%F)" || echo "nothing to save"
+          git pull --rebase || true
           git push
 
       - name: Save the videos as a release

@@ -8,7 +8,7 @@ Makes Arabic educational Reels for **@capitaltech.ar** on its own:
 4. **Music and sound effects.** They are generated in code, so there are no copyright strikes.
 5. **Delivery.** Each finished Reel (1080×1920 MP4, cover image and caption) is sent to your Telegram and saved on GitHub.
 
-It runs free on GitHub every day at 15:17 Dubai time, and you can start it any time from your phone.
+It runs free on GitHub twice a day, at 10:17 and 17:17 Dubai time, and you can start it any time from your phone.
 
 ---
 
