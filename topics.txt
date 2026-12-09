@@ -1,3 +1,2 @@
 # Your own Reel ideas: one per line. The engine uses these first, top to bottom, then picks its own.
 # Lines starting with # are ignored.
-لماذا تسخن الهواتف عند الشحن السريع؟
